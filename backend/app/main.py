@@ -1,7 +1,40 @@
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+
 from fastapi import FastAPI
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+DB_PATH = Path(__file__).resolve().parent.parent / "leads.db"
+
+with closing(sqlite3.connect(DB_PATH)) as con, con:
+    con.execute("""CREATE TABLE IF NOT EXISTS leads (
+        id INTEGER PRIMARY KEY,
+        name TEXT, email TEXT, company TEXT,
+        service TEXT, budget REAL, message TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP)""")
 
 app = FastAPI(title="AI Lead Management System (Demo)")
+
+class Enquiry(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    name: str = Field(min_length=2, max_length=100)
+    email: EmailStr
+    company: str = Field(default="", max_length=100)
+    service: str = Field(min_length=2, max_length=100)
+    budget: float = Field(ge=0, allow_inf_nan=False)
+    message: str = Field(min_length=10, max_length=2000)
 
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
+
+@app.post("/api/leads", status_code=201)
+def create_lead(lead: Enquiry):
+    with closing(sqlite3.connect(DB_PATH)) as con, con:
+        cur = con.execute(
+            "INSERT INTO leads (name, email, company, service, budget, message) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (lead.name, lead.email, lead.company,
+             lead.service, lead.budget, lead.message))
+    return {"id": cur.lastrowid, "message": "Enquiry saved"}
