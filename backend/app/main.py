@@ -5,6 +5,8 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
+from app.analyzer import analyse
+
 DB_PATH = Path(__file__).resolve().parent.parent / "leads.db"
 
 with closing(sqlite3.connect(DB_PATH)) as con, con:
@@ -15,6 +17,17 @@ with closing(sqlite3.connect(DB_PATH)) as con, con:
         created_at TEXT DEFAULT CURRENT_TIMESTAMP)""")
     con.execute("CREATE UNIQUE INDEX IF NOT EXISTS one_enquiry "
                 "ON leads (lower(email), lower(message))")
+    existing = [row[1] for row in con.execute("PRAGMA table_info(leads)")]
+    for column in ["category", "summary", "reasoning", "source"]:
+        if column not in existing:
+            con.execute(f"ALTER TABLE leads ADD COLUMN {column} TEXT")
+    old = con.execute("SELECT id, service, budget, message FROM leads "
+                      "WHERE category IS NULL").fetchall()
+    for lead_id, service, budget, message in old:
+        con.execute(
+            "UPDATE leads SET category=:category, summary=:summary, "
+            "reasoning=:reasoning, source=:source WHERE id=:id",
+            {**analyse(service, budget, message), "id": lead_id})
 
 app = FastAPI(title="AI Lead Management System (Demo)")
 
@@ -31,15 +44,24 @@ class Enquiry(BaseModel):
 def health():
     return {"status": "ok"}
 
+@app.get("/api/leads")
+def list_leads():
+    with closing(sqlite3.connect(DB_PATH)) as con:
+        con.row_factory = sqlite3.Row
+        rows = con.execute("SELECT * FROM leads ORDER BY id DESC")
+        return [dict(row) for row in rows]
+
 @app.post("/api/leads", status_code=201)
 def create_lead(lead: Enquiry):
+    data = lead.model_dump()
+    data.update(analyse(lead.service, lead.budget, lead.message))
     try:
         with closing(sqlite3.connect(DB_PATH)) as con, con:
             cur = con.execute(
-                "INSERT INTO leads (name, email, company, service, budget, message) "
-                "VALUES (?, ?, ?, ?, ?, ?)",
-                (lead.name, lead.email, lead.company,
-                 lead.service, lead.budget, lead.message))
+                "INSERT INTO leads (name, email, company, service, budget, "
+                "message, category, summary, reasoning, source) VALUES "
+                "(:name, :email, :company, :service, :budget, "
+                ":message, :category, :summary, :reasoning, :source)", data)
     except sqlite3.IntegrityError:
         raise HTTPException(409, "Duplicate enquiry")
     return {"id": cur.lastrowid, "message": "Enquiry saved"}
