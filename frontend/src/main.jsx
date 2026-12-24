@@ -3,16 +3,22 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import Dashboard from './Dashboard.jsx'
+import Drafts from './Drafts.jsx'
+
+const pages = {
+  Dashboard: <Dashboard />,
+  'New enquiry': <App />,
+  'Email drafts': <Drafts />,
+}
 
 function Root() {
-  const [page, setPage] = useState('dashboard')
+  const [page, setPage] = useState('Dashboard')
   return (
     <>
       <nav>
-        <button onClick={() => setPage('dashboard')}>Dashboard</button>
-        <button onClick={() => setPage('form')}>New enquiry</button>
+        {Object.keys(pages).map((p) => <button key={p} onClick={() => setPage(p)}>{p}</button>)}
       </nav>
-      {page === 'form' ? <App /> : <Dashboard />}
+      {pages[page]}
     </>
   )
 }

@@ -65,3 +65,23 @@ def create_lead(lead: Enquiry):
     except sqlite3.IntegrityError:
         raise HTTPException(409, "Duplicate enquiry")
     return {"id": cur.lastrowid, "message": "Enquiry saved"}
+from typing import Literal
+
+with closing(sqlite3.connect(DB_PATH)) as con, con:
+    columns = [row[1] for row in con.execute("PRAGMA table_info(leads)")]
+    if "status" not in columns:
+        con.execute("ALTER TABLE leads ADD COLUMN status TEXT DEFAULT 'new'")
+
+class StatusUpdate(BaseModel):
+    status: Literal["new", "contacted", "closed"]
+
+@app.patch("/api/leads/{lead_id}")
+def update_status(lead_id: int, update: StatusUpdate):
+    with closing(sqlite3.connect(DB_PATH)) as con, con:
+        cur = con.execute("UPDATE leads SET status=? WHERE id=?",
+                          (update.status, lead_id))
+    if cur.rowcount == 0:
+        raise HTTPException(404, "Lead not found")
+    return {"status": update.status}
+from app.drafts import router as drafts_router
+app.include_router(drafts_router)

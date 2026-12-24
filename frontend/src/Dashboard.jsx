@@ -13,6 +13,21 @@ export default function Dashboard() {
       .catch(() => setNote('Could not load leads. Is the backend running?'))
   }, [])
 
+  async function changeStatus(id, status) {
+    try {
+      const res = await fetch(`/api/leads/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      })
+      if (!res.ok) throw new Error()
+      setLeads((old) => old.map((l) => (l.id === id ? { ...l, status } : l)))
+      setNote('')
+    } catch {
+      setNote('Could not update the status. Please try again.')
+    }
+  }
+
   const shown = leads.filter((l) =>
     (filter === 'all' || l.category === filter) &&
     `${l.name} ${l.email} ${l.company} ${l.service}`
@@ -35,7 +50,7 @@ export default function Dashboard() {
       <div className="scroll">
         <table>
           <thead>
-            <tr><th>Name</th><th>Service</th><th>Budget</th><th>Category</th><th>Reason</th></tr>
+            <tr><th>Name</th><th>Service</th><th>Budget</th><th>Category</th><th>Reason</th><th>Status</th></tr>
           </thead>
           <tbody>
             {shown.map((l) => (
@@ -45,6 +60,13 @@ export default function Dashboard() {
                 <td>€{l.budget.toLocaleString('en-US')}</td>
                 <td className={l.category}>{l.category}</td>
                 <td>{l.reasoning}</td>
+                <td>
+                  <select value={l.status} onChange={(e) => changeStatus(l.id, e.target.value)}>
+                    <option value="new">New</option>
+                    <option value="contacted">Contacted</option>
+                    <option value="closed">Closed</option>
+                  </select>
+                </td>
               </tr>
             ))}
           </tbody>
