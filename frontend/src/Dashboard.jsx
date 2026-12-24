@@ -35,7 +35,7 @@ export default function Dashboard() {
 
   return (
     <main className="wide">
-      <small>Demonstration project: fictional data, rule-based analysis</small>
+      <small>Demonstration project: fictional data, analysis source shown per lead</small>
       <h1>Lead Dashboard</h1>
       <div className="cards">
         {['all', 'hot', 'warm', 'cold'].map((c) => (
@@ -59,7 +59,7 @@ export default function Dashboard() {
                 <td>{l.service}</td>
                 <td>€{l.budget.toLocaleString('en-US')}</td>
                 <td className={l.category}>{l.category}</td>
-                <td>{l.reasoning}</td>
+                <td>{l.summary}<br />{l.reasoning}<br /><small>{l.source}</small></td>
                 <td>
                   <select value={l.status} onChange={(e) => changeStatus(l.id, e.target.value)}>
                     <option value="new">New</option>
