@@ -2,7 +2,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 DB_PATH = Path(__file__).resolve().parent.parent / "leads.db"
@@ -13,6 +13,8 @@ with closing(sqlite3.connect(DB_PATH)) as con, con:
         name TEXT, email TEXT, company TEXT,
         service TEXT, budget REAL, message TEXT,
         created_at TEXT DEFAULT CURRENT_TIMESTAMP)""")
+    con.execute("CREATE UNIQUE INDEX IF NOT EXISTS one_enquiry "
+                "ON leads (lower(email), lower(message))")
 
 app = FastAPI(title="AI Lead Management System (Demo)")
 
@@ -31,10 +33,13 @@ def health():
 
 @app.post("/api/leads", status_code=201)
 def create_lead(lead: Enquiry):
-    with closing(sqlite3.connect(DB_PATH)) as con, con:
-        cur = con.execute(
-            "INSERT INTO leads (name, email, company, service, budget, message) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
-            (lead.name, lead.email, lead.company,
-             lead.service, lead.budget, lead.message))
+    try:
+        with closing(sqlite3.connect(DB_PATH)) as con, con:
+            cur = con.execute(
+                "INSERT INTO leads (name, email, company, service, budget, message) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (lead.name, lead.email, lead.company,
+                 lead.service, lead.budget, lead.message))
+    except sqlite3.IntegrityError:
+        raise HTTPException(409, "Duplicate enquiry")
     return {"id": cur.lastrowid, "message": "Enquiry saved"}

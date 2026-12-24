@@ -26,6 +26,7 @@ export default function App() {
         body: JSON.stringify(data),
       })
       if (res.status === 422) throw new Error('Please check your details.')
+      if (res.status === 409) throw new Error('We already received this enquiry.')
       if (!res.ok) throw new Error('Server error. Is the backend running?')
       form.reset()
       setStatus('Thank you! Your enquiry was saved.')
