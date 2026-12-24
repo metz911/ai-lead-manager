@@ -2,6 +2,8 @@
  
 **Demonstration project. All sample customers are fictional.**
  
+![LeadPilot dashboard](docs/dashboard.png)
+
 ## Features
  
 - Enquiry form with validation and duplicate protection
