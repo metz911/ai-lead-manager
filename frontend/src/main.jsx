@@ -16,7 +16,11 @@ function Root() {
   return (
     <>
       <nav>
-        {Object.keys(pages).map((p) => <button key={p} onClick={() => setPage(p)}>{p}</button>)}
+        <strong>LeadPilot <small>demo</small></strong>
+        {Object.keys(pages).map((p) => (
+          <button key={p} aria-current={page === p ? 'page' : undefined}
+            onClick={() => setPage(p)}>{p}</button>
+        ))}
       </nav>
       {pages[page]}
     </>
