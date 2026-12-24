@@ -1,30 +1,65 @@
-# Dempter-Shafer Grid Fusion
-
-The provided project runs a grid fusion algorithm in a virtual environment. The vehicle is moved on a hard coded path while scanning the environment by a 1D-LIDAR sensor. The result is an environment map containing drivable and not-drivable cells. The provided project uses a Bayes-based vehicle centered approach. Your task will to convert this grid based fusion to a Dempster-Shafer-based earth-fixed system.
-
-## Task
-* Decide which programming language you want to use and change the `fusion_package` in `robot_launch/robot_launch/ros2_nodes.py`
-* Read through the code in `fusion_grid|fusion_grid_cpp` and try to understand its purpose
-* Start with one task after the other!
-* * Change grid anchor
-* * * The `onIMU` function provides you movement information. Use these to move your grid to a new location if you come close to the edges.
-* * * You need a new function to convert your local sensor coordinate to your an earth fixed coordinate. Remember what we discussed on different coordinate systems
-* * * Change the input of the `bresenham` function to use your new values (do not change the Bresenham algorithmus itself!)
-* * Change the grid cells content
-* * * For Dempster-Shafer cells you need to store at lease two float point values. Change the datastructure as needed. You want to have a frame of dicernment consisting of (Unknown, free, and occupied)
-* * * Create a new function realising Dempster-Shafers Rule of Combination to your new frame of dicernment.
-* * * Change the `degrade` function to work with Dempster-Shafer data.
-
-## Hints
-* Do one step after the other!
-* Compile and run your code often. So you only need to debug small parts.
-* Wait for complete startup. 
-* Starting the simulation can take some time. Give it some time...
-* You can try to change the parameters also at runtime via the `ros2` command. If you do so, don't forget to store the values in your code before uploding it!
-* At about 30s the view port of the simulation suddenly moves far away. Your code should still work. You can use the mouse to move your viewport back to your vehicles or restart the simulation.
-* If you have technical problems -> Write an EMail to Prof. Ohl!
-
-## Upload
-* Zip your complete project on the console by running `zip -r upload-myname.zip .`
-* Do a screen recording of your 3D view with your favorite screen recorder
-* Upload all to StudIP
+# LeadPilot: AI Lead Management System
+ 
+**Demonstration project. All sample customers are fictional.**
+ 
+## Features
+ 
+- Enquiry form with validation and duplicate protection
+- Hot, warm or cold analysis with Gemini, with a rule-based backup
+- Dashboard with search, filters, status and analytics
+- Editable follow-up drafts from templates, with human approval (no email is sent)
+- Automated backend tests
+ 
+## Architecture
+ 
+```mermaid
+flowchart LR
+  A[React frontend] --> B[FastAPI backend]
+  B --> C[(SQLite)]
+  B --> D[Gemini API]
+  B --> E[Rule-based backup]
+```
+ 
+## Installation (Windows Command Prompt)
+ 
+Requires Python and Node.js.
+ 
+Backend, from the project folder:
+ 
+```bat
+cd backend
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+copy .env.example .env
+.venv\Scripts\python.exe -m app.seed
+.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+ 
+Frontend, in a second window from the project folder:
+ 
+```bat
+cd frontend
+npm install
+node node_modules\vite\bin\vite.js
+```
+ 
+Open http://localhost:5173
+ 
+## Using Gemini
+ 
+In `backend\.env`, set `DEMO_MODE=false`, `GEMINI_API_KEY` and `GEMINI_MODEL`. Never commit this file.
+ 
+## Tests
+ 
+```bat
+cd backend
+.venv\Scripts\python.exe -m pytest -q
+```
+ 
+## Limitations
+ 
+- No login: do not put it online or store real customer data.
+- Email sending, Google Sheets and n8n are not connected.
+- A public version for European users needs Gemini paid services.
+- AI results can be wrong and should be checked by a person.
+ 
