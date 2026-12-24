@@ -1,3 +1,4 @@
+import Stats from './Stats.jsx'
 import { useEffect, useState } from 'react'
 
 export default function Dashboard() {
@@ -37,6 +38,7 @@ export default function Dashboard() {
     <main className="wide">
       <small>Demonstration project: fictional data, analysis source shown per lead</small>
       <h1>Lead Dashboard</h1>
+      <Stats leads={leads} />
       <div className="cards">
         {['all', 'hot', 'warm', 'cold'].map((c) => (
           <button key={c} aria-pressed={filter === c} onClick={() => setFilter(c)}>
