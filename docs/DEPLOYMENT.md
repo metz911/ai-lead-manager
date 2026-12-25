@@ -29,7 +29,7 @@ node node_modules\vite\bin\vite.js
 
 Open http://localhost:5173
 
-The repository is private, so Git asks you to sign in to GitHub.
+
 
 ## Showing it to a client
 
