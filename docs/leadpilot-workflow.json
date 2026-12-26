@@ -1,0 +1,52 @@
+{
+  "name": "LeadPilot - New lead",
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "Receive lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "leadpilot-new-lead",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "new-lead",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "a2",
+      "name": "Prepare alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const lead = $input.first().json.body ?? {};\nconst hot = lead.category === 'hot';\nreturn [{ json: {\n  received: true,\n  name: lead.name ?? '',\n  service: lead.service ?? '',\n  category: lead.category ?? 'unknown',\n  alert: hot ? `HOT lead: ${lead.name} needs ${lead.service}. Contact them today.` : 'No urgent alert'\n} }];"
+      }
+    }
+  ],
+  "connections": {
+    "Receive lead": {
+      "main": [
+        [
+          {
+            "node": "Prepare alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

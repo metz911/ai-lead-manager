@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.analyzer import analyse
+from app.notify import notify
 
 DB_PATH = Path(__file__).resolve().parent.parent / "leads.db"
 
@@ -64,6 +65,7 @@ def create_lead(lead: Enquiry):
                 ":message, :category, :summary, :reasoning, :source)", data)
     except sqlite3.IntegrityError:
         raise HTTPException(409, "Duplicate enquiry")
+    notify(data)
     return {"id": cur.lastrowid, "message": "Enquiry saved"}
 from typing import Literal
 

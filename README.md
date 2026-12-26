@@ -61,7 +61,7 @@ cd backend
 ## Limitations
  
 - No login: do not put it online or store real customer data.
-- Email sending, Google Sheets and n8n are not connected.
+- Email sending and Google Sheets are not connected. n8n is optional: import docs/leadpilot-workflow.json and set N8N_WEBHOOK_URL.
 - A public version for European users needs Gemini paid services.
 - AI results can be wrong and should be checked by a person.
  
